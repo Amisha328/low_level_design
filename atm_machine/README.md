@@ -200,7 +200,7 @@ classDiagram
 - Lock Ordering & Cleanup: Always acquire locks in a fixed order (e.g., Account lock before ATM lock) and release in finally to prevent deadlocks or leaked locks.
 
 **In-Memory vs. Distributed / DB Locking:**
-```mermaid
+```
 "In production with multiple app instances, an in-memory lock only protects one process—so I'd pair it with a distributed lock (like Redis) or optimistic/pessimistic locking in the database."
 ```
 
