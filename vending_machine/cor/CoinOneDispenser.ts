@@ -1,0 +1,38 @@
+import { VendingMachine } from "../model/VendingMachine";
+import { CashDispenser } from "./CashDispenser";
+import { Coins } from '../enums/Coins';
+
+export class CoinOneDispenser implements CashDispenser {
+    private static readonly DENOMINATION = 1;
+    private nextDispenser?: CashDispenser;
+
+    setNextDispenser(next: CashDispenser): void {
+        this.nextDispenser = next;
+    }
+    canDispense(vendingMachine: VendingMachine, returnCashAmount: number): boolean {
+        let availableCoins = vendingMachine.getMoneyInventory().getCount(CoinOneDispenser.DENOMINATION) ?? 0;
+        let coinsToUse = Math.min(Math.floor(returnCashAmount / CoinOneDispenser.DENOMINATION), availableCoins);
+
+        const remainder = returnCashAmount - coinsToUse * CoinOneDispenser.DENOMINATION;
+        return ((remainder === 0) || (this.nextDispenser ? this.nextDispenser.canDispense(vendingMachine, remainder): false));
+    }
+    dispense(vendingMachine: VendingMachine, returnCashAmount: number): void {
+        if (!this.canDispense(vendingMachine, returnCashAmount)) {
+            throw new Error(`Cannot dispense exact amount ₹${returnCashAmount} with available cash.`);
+        }
+
+        let availableCoins = vendingMachine.getMoneyInventory().getCount(CoinOneDispenser.DENOMINATION) ?? 0;
+        let coinsToUse = Math.min(Math.floor(returnCashAmount / CoinOneDispenser.DENOMINATION), availableCoins);
+
+        const remainder = returnCashAmount - coinsToUse * CoinOneDispenser.DENOMINATION;
+
+        if (coinsToUse > 0) {
+            vendingMachine.deductAvailableCash(Coins.ONE, coinsToUse);
+            console.log(`Dispense ${coinsToUse} x ₹${CoinOneDispenser.DENOMINATION} coins`);
+        }
+
+        if (remainder > 0 && this.nextDispenser) {
+            this.nextDispenser.dispense(vendingMachine, remainder);
+        }
+    }
+}
